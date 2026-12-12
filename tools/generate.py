@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
+    "coregraphics": ("CoreGraphics.framework/Headers/CGGeometry.h", ["CGRectContainsPoint"]),
     "corefoundation": ("CoreFoundation.framework/Headers/CFString.h", ["CFStringGetTypeID"]),
 }
 
