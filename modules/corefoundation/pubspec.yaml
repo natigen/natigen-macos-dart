@@ -1,0 +1,9 @@
+name: natigen_corefoundation
+version: 0.0.1
+publish_to: none
+description: A reviewed CoreFoundation binding slice for macOS Dart and Flutter.
+environment:
+  sdk: ^3.13.0
+dependencies:
+  code_assets: ^2.2.0
+  hooks: ^2.2.0
