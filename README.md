@@ -11,7 +11,8 @@ The project follows the order of [Natigen macOS Kotlin](https://github.com/natig
 | Module | Supported slice | Native acceptance |
 | --- | --- | --- |
 | [CoreFoundation](modules/corefoundation) | `CFStringGetTypeID` | Native call passed on macOS arm64. |
-| CoreGraphics, CoreServices, LatentSemanticMapping | Not implemented yet | Not run. |
+| [CoreGraphics](modules/coregraphics) | `CGRectContainsPoint` | Native inside/outside cases passed on macOS arm64. |
+| CoreServices, LatentSemanticMapping | Not implemented yet | Not run. |
 
 ## Use and regenerate
 
