@@ -12,11 +12,12 @@ The project follows the order of [Natigen macOS Kotlin](https://github.com/natig
 | --- | --- | --- |
 | [CoreFoundation](modules/corefoundation) | `CFStringGetTypeID` | Native call passed on macOS arm64. |
 | [CoreGraphics](modules/coregraphics) | `CGRectContainsPoint` | Native inside/outside cases passed on macOS arm64. |
-| CoreServices, LatentSemanticMapping | Not implemented yet | Not run. |
+| [CoreServices](modules/coreservices) | Legacy `UTTypeConformsTo` (deprecated; no modern UTType projection yet) | Native conformance/nonconformance passed. |
+| LatentSemanticMapping | Not implemented yet | Not run. |
 
 ## Use and regenerate
 
-Use Dart 3.13+ with a macOS target. From a consumer, add `natigen_corefoundation` as a dependency on the Git repository and path `modules/corefoundation`, or use a local path to that module. Its Dart native-assets hook resolves the system CoreFoundation framework without bundling it. A host Dart run is verified; Flutter integration and macOS x64 have not yet been tested.
+Use Dart 3.13+ with a macOS target. From a consumer, add `natigen_corefoundation` as a dependency on the Git repository and path `modules/corefoundation`, or use a local path to that module. Its Dart native-assets hook resolves the system CoreFoundation framework without bundling it. Dart and a separate Flutter dependency smoke test passed for CoreFoundation on macOS arm64; a packaged Flutter application and macOS x64 have not been tested.
 
 ```sh
 cd modules/corefoundation

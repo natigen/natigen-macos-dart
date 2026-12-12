@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
     "coregraphics": ("CoreGraphics.framework/Headers/CGGeometry.h", ["CGRectContainsPoint"]),
+    "coreservices": ("CoreServices.framework/Frameworks/LaunchServices.framework/Headers/UTType.h", ["UTTypeConformsTo"]),
     "corefoundation": ("CoreFoundation.framework/Headers/CFString.h", ["CFStringGetTypeID"]),
 }
 
@@ -53,6 +54,10 @@ def main():
         subprocess.run(invocation, cwd=work, check=True)
         subprocess.run([*invocation, "--check"], cwd=work, check=True)
         generated = (work / "lib/src/generated/macos/c.g.dart").read_bytes()
+        if args.module == "coreservices":
+            # Do not carry detailed vendor SDK documentation into generated bindings.
+            generated = b"".join(line for line in generated.splitlines(keepends=True)
+                                 if not line.lstrip().startswith(b"///"))
         if bytes(sdk) in generated or bytes(work) in generated:
             raise SystemExit("generator output contains a local absolute path")
         for symbol in symbols:
