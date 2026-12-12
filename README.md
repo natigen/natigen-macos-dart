@@ -2,6 +2,32 @@
 
 Dart FFI bindings for public macOS SDK APIs, generated with [Natigen CLI](https://github.com/natigen/natigen-cli) and the [Natigen Dart worker](https://github.com/natigen/natigen-dart).
 
-This repository is the macOS bindings project, not a replacement for the Natigen generator. The first milestone is a small, reproducible binding generated from an installed Apple SDK and exercised on macOS arm64. No SDK headers or binaries are redistributed.
+This is a modular bindings repository, not a new generator. Each module uses the installed macOS framework; no Apple SDK headers or system binaries are redistributed. Packages are not published to pub.dev yet.
 
-**Status:** bootstrap; no generated package or release yet.
+## Modules and validation
+
+The project follows the order of [Natigen macOS Kotlin](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T1/task.md). T1 starts with CoreFoundation, then CoreGraphics, CoreServices and LatentSemanticMapping. A representative call is not evidence of whole-framework coverage.
+
+| Module | Supported slice | Native acceptance |
+| --- | --- | --- |
+| [CoreFoundation](modules/corefoundation) | `CFStringGetTypeID` | Native call passed on macOS arm64. |
+| CoreGraphics, CoreServices, LatentSemanticMapping | Not implemented yet | Not run. |
+
+## Use and regenerate
+
+Use Dart 3.13+ with a macOS target. From a consumer, add `natigen_corefoundation` as a dependency on the Git repository and path `modules/corefoundation`, or use a local path to that module. Its Dart native-assets hook resolves the system CoreFoundation framework without bundling it. A host Dart run is verified; Flutter integration and macOS x64 have not yet been tested.
+
+```sh
+cd modules/corefoundation
+dart pub get
+dart analyze
+dart run bin/smoke.dart
+```
+
+For the reviewed generation, the CLI source is [natigen-cli #1 candidate `86615eb`](https://github.com/natigen/natigen-cli/tree/86615eb42a9cb181fae85d40b7637087bb7a41df), and the native Dart worker was compiled from [`ecb98f3`](https://github.com/natigen/natigen-dart/tree/ecb98f34791d32d895156db157fb844e68f431ad). The CLI PR is not an installed release. Supply binaries built from those revisions:
+
+```sh
+python3 tools/generate.py --module corefoundation --cli /path/to/natigen-cli --worker /path/to/natigen-dart --check
+```
+
+Run without `--check` to regenerate the checked-in raw binding. The script uses `xcrun` to locate the local SDK and Clang builtin headers, runs the real CLI and its `--check` in a clean scratch package, and compares the generated raw binding byte for byte. The native call was verified with Xcode SDK 27.2 and Dart 3.14.3. The public barrel and system linker hook are handwritten, not generated.
