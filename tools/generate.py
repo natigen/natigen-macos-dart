@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
+    "kerberos": ("usr/include/krb5/krb5.h", ["krb5_enctype_to_string"]),
     "ldap": ("usr/include/ldap.h", ["ldap_err2string"]),
     "opencl": ("OpenCL.framework/Headers/cl.h", ["clGetPlatformIDs"]),
     "openal": ("OpenAL.framework/Headers/al.h", ["alGetError"]),
@@ -39,8 +40,8 @@ def main():
     if not header.is_file() or not (clang / "include").is_dir():
         parser.error("the installed SDK header or Clang builtin include directory is missing")
     compiler_options = [f"-isystem{clang / 'include'}", "-fblocks"]
-    if args.module == "ldap":
-        # Apple's legacy LDAP header references its own deprecated declarations.
+    if args.module in {"ldap", "kerberos"}:
+        # Apple's legacy SDK headers reference deprecated declarations.
         compiler_options += ["-Wno-deprecated-declarations", f"-isystem{sdk / 'usr/include'}"]
     package = ROOT / "modules" / args.module
     name = f"natigen_{args.module}"
@@ -65,7 +66,7 @@ def main():
         subprocess.run(invocation, cwd=work, check=True)
         subprocess.run([*invocation, "--check"], cwd=work, check=True)
         generated = (work / "lib/src/generated/macos/c.g.dart").read_bytes()
-        if args.module in {"ldap", "colorsync", "coreservices", "latentsemanticmapping", "openal", "opencl", "pcsc"}:
+        if args.module in {"ldap", "kerberos", "colorsync", "coreservices", "latentsemanticmapping", "openal", "opencl", "pcsc"}:
             # Do not carry detailed vendor SDK documentation into generated bindings.
             generated = b"".join(line for line in generated.splitlines(keepends=True)
                                  if not line.lstrip().startswith(b"///"))

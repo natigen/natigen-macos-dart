@@ -19,12 +19,13 @@ The project follows the order of [Natigen macOS Kotlin](https://github.com/natig
 | [OpenAL](modules/openal) | Deprecated `alGetError` | Native call with no audio context passed on macOS arm64. |
 | [OpenCL](modules/opencl) | Deprecated `clGetPlatformIDs` | Native invalid-argument check passed on macOS arm64; no device operations. |
 | [LDAP](modules/ldap) | Deprecated `ldap_err2string` | Native status strings verified on macOS arm64; no connections or accounts. |
+| [Kerberos](modules/kerberos) | Deprecated `krb5_enctype_to_string` | Two distinct descriptions matched a direct C probe on macOS arm64; no credentials, context or network. |
 
 The source batch after T1 is [T2](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T2/task.md). It starts with ColorSync, then PCSC, OpenAL, OpenCL, and DiscRecording.
 
 DiscRecording is not included yet: the SDK declarations compiled, but a direct native C run on macOS arm64 returned zero from both `DRBurnGetTypeID` and `DRTrackGetTypeID`. This is not a runtime acceptance pass. No devices or burn operations were used.
 
-[T3](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T3/task.md) starts with LDAP; Kerberos, Tcl and DirectoryService are not yet verified.
+[T3](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T3/task.md) starts with LDAP and Kerberos; Tcl and DirectoryService are not yet verified.
 
 ## Use and regenerate
 
