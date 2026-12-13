@@ -16,8 +16,12 @@ The project follows the order of [Natigen macOS Kotlin](https://github.com/natig
 | [LatentSemanticMapping](modules/latentsemanticmapping) | `LSMMapGetTypeID` | Native call passed on macOS arm64. |
 | [ColorSync](modules/colorsync) | `ColorSyncProfileGetTypeID` | Native call passed on macOS arm64. |
 | [PCSC](modules/pcsc) | `pcsc_stringify_error` | Native call returned a non-empty message on macOS arm64; no access to cards or readers. |
+| [OpenAL](modules/openal) | Deprecated `alGetError` | Native call with no audio context passed on macOS arm64. |
+| [OpenCL](modules/opencl) | Deprecated `clGetPlatformIDs` | Native invalid-argument check passed on macOS arm64; no device operations. |
 
 The source batch after T1 is [T2](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T2/task.md). It starts with ColorSync, then PCSC, OpenAL, OpenCL, and DiscRecording.
+
+DiscRecording is not included yet: the SDK declarations compiled, but a direct native C run on macOS arm64 returned zero from both `DRBurnGetTypeID` and `DRTrackGetTypeID`. This is not a runtime acceptance pass. No devices or burn operations were used.
 
 ## Use and regenerate
 
