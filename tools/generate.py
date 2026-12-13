@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
+    "ldap": ("usr/include/ldap.h", ["ldap_err2string"]),
     "opencl": ("OpenCL.framework/Headers/cl.h", ["clGetPlatformIDs"]),
     "openal": ("OpenAL.framework/Headers/al.h", ["alGetError"]),
     "pcsc": ("PCSC.framework/Headers/pcsclite.h", ["pcsc_stringify_error"]),
@@ -33,9 +34,14 @@ def main():
     sdk = Path(command("xcrun", "--sdk", "macosx", "--show-sdk-path"))
     clang = Path(command("xcrun", "--sdk", "macosx", "clang", "-print-resource-dir"))
     entry, symbols = MODULES[args.module]
-    header = sdk / "System/Library/Frameworks" / entry
+    header = (sdk if entry.startswith("usr/include/") else
+              sdk / "System/Library/Frameworks") / entry
     if not header.is_file() or not (clang / "include").is_dir():
         parser.error("the installed SDK header or Clang builtin include directory is missing")
+    compiler_options = [f"-isystem{clang / 'include'}", "-fblocks"]
+    if args.module == "ldap":
+        # Apple's legacy LDAP header references its own deprecated declarations.
+        compiler_options += ["-Wno-deprecated-declarations", f"-isystem{sdk / 'usr/include'}"]
     package = ROOT / "modules" / args.module
     name = f"natigen_{args.module}"
     destination = package / "lib/src/generated/macos/c.g.dart"
@@ -49,7 +55,7 @@ def main():
                 "driver": "c",
                 "headers": [str(header)],
                 "sysroot": str(sdk),
-                "compiler_options": [f"-isystem{clang / 'include'}", "-fblocks"],
+                "compiler_options": compiler_options,
                 "include": {"functions": symbols},
             }},
         }
@@ -59,7 +65,7 @@ def main():
         subprocess.run(invocation, cwd=work, check=True)
         subprocess.run([*invocation, "--check"], cwd=work, check=True)
         generated = (work / "lib/src/generated/macos/c.g.dart").read_bytes()
-        if args.module in {"colorsync", "coreservices", "latentsemanticmapping", "openal", "opencl", "pcsc"}:
+        if args.module in {"ldap", "colorsync", "coreservices", "latentsemanticmapping", "openal", "opencl", "pcsc"}:
             # Do not carry detailed vendor SDK documentation into generated bindings.
             generated = b"".join(line for line in generated.splitlines(keepends=True)
                                  if not line.lstrip().startswith(b"///"))
