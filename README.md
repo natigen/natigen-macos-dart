@@ -14,8 +14,9 @@ The project follows the order of [Natigen macOS Kotlin](https://github.com/natig
 | [CoreGraphics](modules/coregraphics) | `CGRectContainsPoint` | Native inside/outside cases passed on macOS arm64. |
 | [CoreServices](modules/coreservices) | Legacy `UTTypeConformsTo` (deprecated; no modern UTType projection yet) | Native conformance/nonconformance passed. |
 | [LatentSemanticMapping](modules/latentsemanticmapping) | `LSMMapGetTypeID` | Native call passed on macOS arm64. |
+| [ColorSync](modules/colorsync) | `ColorSyncProfileGetTypeID` | Native call passed on macOS arm64. |
 
-The next source batch is [T2](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T2/task.md): ColorSync, PCSC, OpenAL, OpenCL, and DiscRecording.
+The source batch after T1 is [T2](https://github.com/natigen/natigen-macos-kotlin/blob/main/plan/T2/task.md). It starts with ColorSync, then PCSC, OpenAL, OpenCL, and DiscRecording.
 
 ## Use and regenerate
 
