@@ -8,6 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
+    "opencl": ("OpenCL.framework/Headers/cl.h", ["clGetPlatformIDs"]),
+    "openal": ("OpenAL.framework/Headers/al.h", ["alGetError"]),
     "pcsc": ("PCSC.framework/Headers/pcsclite.h", ["pcsc_stringify_error"]),
     "colorsync": ("ColorSync.framework/Headers/ColorSyncProfile.h", ["ColorSyncProfileGetTypeID"]),
     "coregraphics": ("CoreGraphics.framework/Headers/CGGeometry.h", ["CGRectContainsPoint"]),
@@ -57,7 +59,7 @@ def main():
         subprocess.run(invocation, cwd=work, check=True)
         subprocess.run([*invocation, "--check"], cwd=work, check=True)
         generated = (work / "lib/src/generated/macos/c.g.dart").read_bytes()
-        if args.module in {"colorsync", "coreservices", "latentsemanticmapping", "pcsc"}:
+        if args.module in {"colorsync", "coreservices", "latentsemanticmapping", "openal", "opencl", "pcsc"}:
             # Do not carry detailed vendor SDK documentation into generated bindings.
             generated = b"".join(line for line in generated.splitlines(keepends=True)
                                  if not line.lstrip().startswith(b"///"))
